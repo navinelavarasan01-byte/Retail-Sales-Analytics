@@ -1,0 +1,266 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from random import choice, randint
+from datetime import datetime, timedelta
+
+
+num_records = 1000
+
+products = {
+    "Laptop": ("Electronics", 40000, 8000),
+    "Mobile": ("Electronics", 20000, 4000),
+    "Monitor": ("Electronics", 12000, 2500),
+    "Printer": ("Electronics", 10000, 2000),
+    "Chair": ("Furniture", 3000, 500),
+    "Table": ("Furniture", 6000, 1000),
+    "Sofa": ("Furniture", 15000, 3000),
+    "Bookshelf": ("Furniture", 8000, 1500)
+}
+
+regions = ["North", "South", "East", "West"]
+
+start_date = datetime(2025, 1, 1)
+
+data = []
+
+for i in range(1, num_records + 1):
+
+    product = choice(list(products.keys()))
+
+    category, price, profit_unit = products[product]
+
+    quantity = randint(1, 10)
+
+    revenue = price * quantity
+    profit = profit_unit * quantity
+
+    date = start_date + timedelta(days=randint(0, 364))
+
+    data.append([
+        1000 + i,
+        date,
+        product,
+        category,
+        choice(regions),
+        quantity,
+        revenue,
+        profit
+    ])
+
+df = pd.DataFrame(data, columns=[
+    "Order_ID",
+    "Date",
+    "Product",
+    "Category",
+    "Region",
+    "Quantity",
+    "Revenue",
+    "Profit"
+])
+
+df.to_excel("sales_data_1000.xlsx", index=False)
+
+print("Dataset Created Successfully")
+print(df.head())
+
+
+
+df = pd.read_excel("sales_data_1000.xlsx")
+
+print("\nFirst 5 Records")
+print(df.head())
+
+
+
+print("\nDataset Info")
+print(df.info())
+
+print("\nMissing Values")
+print(df.isnull().sum())
+
+
+total_revenue = df["Revenue"].sum()
+total_profit = df["Profit"].sum()
+total_orders = df["Order_ID"].count()
+total_quantity = df["Quantity"].sum()
+
+print("\n========== KPI ==========")
+print("Total Revenue :", total_revenue)
+print("Total Profit :", total_profit)
+print("Total Orders :", total_orders)
+print("Units Sold :", total_quantity)
+
+
+
+product_sales = df.groupby("Product")["Revenue"].sum()
+
+print("\nRevenue by Product")
+print(product_sales.sort_values(ascending=False))
+
+
+
+region_sales = df.groupby("Region")["Revenue"].sum()
+
+print("\nRevenue by Region")
+print(region_sales)
+
+
+category_sales = df.groupby("Category")["Revenue"].sum()
+
+print("\nRevenue by Category")
+print(category_sales)
+
+
+df["Date"] = pd.to_datetime(df["Date"])
+
+df["Month"] = df["Date"].dt.month_name()
+
+monthly_sales = df.groupby("Month")["Revenue"].sum()
+
+print("\nMonthly Revenue")
+print(monthly_sales)
+
+
+
+plt.figure(figsize=(8,5))
+
+product_sales.sort_values().plot(kind="bar")
+
+plt.title("Revenue by Product")
+plt.xlabel("Product")
+plt.ylabel("Revenue")
+
+plt.tight_layout()
+plt.show()
+
+
+
+plt.figure(figsize=(6,6))
+
+region_sales.plot(
+    kind="pie",
+    autopct="%1.1f%%"
+)
+
+plt.title("Region Wise Revenue")
+
+plt.ylabel("")
+plt.show()
+
+
+plt.figure(figsize=(10,5))
+
+monthly_sales.plot(
+    kind="line",
+    marker="o"
+)
+
+plt.title("Monthly Revenue Trend")
+plt.xlabel("Month")
+plt.ylabel("Revenue")
+
+plt.grid(True)
+
+plt.show()
+
+
+product_profit = df.groupby("Product")["Profit"].sum()
+
+plt.figure(figsize=(8,5))
+
+product_profit.sort_values().plot(
+    kind="bar"
+)
+
+plt.title("Profit by Product")
+plt.xlabel("Product")
+plt.ylabel("Profit")
+
+plt.tight_layout()
+
+plt.show()
+
+
+
+top_orders = df.sort_values(
+    by="Revenue",
+    ascending=False
+).head(10)
+
+print("\nTop 10 Orders")
+print(top_orders)
+
+
+
+summary = pd.DataFrame({
+    "Metric": [
+        "Total Revenue",
+        "Total Profit",
+        "Total Orders",
+        "Units Sold"
+    ],
+    "Value": [
+        total_revenue,
+        total_profit,
+        total_orders,
+        total_quantity
+    ]
+})
+
+summary.to_excel(
+    "Sales_Summary_Report.xlsx",
+    index=False
+)
+
+print("\nSummary Report Exported")
+
+
+with pd.ExcelWriter(
+    "Sales_Analysis_Report.xlsx"
+) as writer:
+
+    df.to_excel(
+        writer,
+        sheet_name="Raw Data",
+        index=False
+    )
+
+    product_sales.to_excel(
+        writer,
+        sheet_name="Product Sales"
+    )
+
+    region_sales.to_excel(
+        writer,
+        sheet_name="Region Sales"
+    )
+
+    category_sales.to_excel(
+        writer,
+        sheet_name="Category Sales"
+    )
+
+    monthly_sales.to_excel(
+        writer,
+        sheet_name="Monthly Sales"
+    )
+
+print("\nDetailed Analysis Report Exported")
+
+
+
+best_product = product_sales.idxmax()
+best_region = region_sales.idxmax()
+
+print("\n========== BUSINESS INSIGHTS ==========")
+
+print("Top Performing Product :", best_product)
+
+print("Best Sales Region :", best_region)
+
+print("Total Revenue Generated :", total_revenue)
+
+print("Total Profit Generated :", total_profit)
+
+print("\nProject Completed Successfully")
